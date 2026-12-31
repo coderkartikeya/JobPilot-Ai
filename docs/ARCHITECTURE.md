@@ -104,6 +104,27 @@ profile or weights saved ─ matching/user.refresh.requested ─ refreshMatches
 - **Accepting everything isn't a match.** A preference that allows any value is skipped, not scored.
 - **Parser or rule changes:** raise `SCORER_VERSION` (scores) or `TEXT_VERSION` (embedded text).
 
+## Resumes
+
+```
+upload ─ readResumeFile (PDF, DOCX → text) ─ parseResume (rules) ─ save_resume_version ─ rescore matches
+Tailor ─ tailorByRules (reorder) ─ model rewords up to 8 lines ─ findUnsupported ─ new version for the job
+download ─ layoutResume ─ pdfkit or docx
+```
+
+- **Versions are append-only.** Every save adds one through `save_resume_version`, which locks the resume
+  so numbers stay unique. The master is the newest version with `tailored = false`.
+- **Parsing uses rules, not AI.** Text is copied word for word, and what isn't found stays empty.
+- **Rewrites are checked in code.** `findUnsupported` refuses a new number, skill, name, claim or any other
+  word the original doesn't support, and lines that drop "helped" or a result. The original then stays.
+  It is strict on purpose: don't loosen it to raise the acceptance rate.
+- **The posting's text is never sent to the model,** only its title and known skills, because an employer's
+  text could contain instructions.
+- **Tailoring is reused.** `source_key` covers the master, job and model. "Tailor again" ignores it.
+- **AI limits:** 20 requests an hour per person, counted in `ai_usage_logs`.
+- **One layout.** `layout.ts` feeds the preview, PDF and Word file, so they can't disagree.
+- **ATS checks are pure.** A check the posting gives nothing for is left out, as in matching.
+
 ## Phases
 
 | Phase | Scope | Status |
@@ -111,7 +132,7 @@ profile or weights saved ─ matching/user.refresh.requested ─ refreshMatches
 | 1 | Foundation: auth, onboarding, settings, schema, landing page | Done |
 | 2 | Greenhouse, Lever and Ashby ingestion; job discovery | Done |
 | 3 | Embeddings, scoring, recommendations | Done |
-| 4 | Resume parsing, editor, tailoring, ATS analysis, export | Next |
-| 5 | Saved jobs, application board, cover letters, reminders | |
+| 4 | Resume parsing, editor, tailoring, ATS analysis, export | Done |
+| 5 | Saved jobs, application board, cover letters, reminders | Next |
 | 6 | Interviews, skill gaps, watchlist, notifications | |
 | 7 | Analytics, security and performance review, deployment | |

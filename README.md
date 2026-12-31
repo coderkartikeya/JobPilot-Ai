@@ -5,7 +5,7 @@ each one against your profile, and shows how it reached the score.
 
 No paid AI service is needed. Scoring works without AI, and an open model can improve it.
 
-> **Status:** in development, 3 of 7 phases done. See the [roadmap](#roadmap).
+> **Status:** in development, 4 of 7 phases done. See the [roadmap](#roadmap).
 
 ## What works today
 
@@ -16,6 +16,13 @@ No paid AI service is needed. Scoring works without AI, and an open model can im
 - **Match scores:** compares skills, experience, role, location and work preferences. You can change
   how much each part counts.
 - **Explained results:** see which skills matched, which are missing, and how each part scored.
+- **Resume Studio:** upload a PDF or Word resume, edit every section, choose a template, and download it
+  as PDF or Word. Every save is kept as a version.
+- **Tailoring:** makes a copy of your resume for one job, with the most relevant content first. A model
+  can also reword lines. Each rewrite is checked in code, and refused if it adds a skill, number or claim
+  you didn't write.
+- **ATS Analyzer:** compares your resume with a job description and says what to fix. The score is the
+  app's own estimate, not an employer's.
 - **Accounts:** email sign-up, password reset, onboarding and an editable profile. Google sign-in is
   built but hasn't been tested with real credentials.
 
@@ -29,7 +36,8 @@ Scores describe how well a job fits your profile. They don't predict whether you
 | Interface | Tailwind CSS 4, shadcn/ui |
 | Database, sign-in and files | Supabase (Postgres with Row Level Security and pgvector) |
 | Background jobs | Inngest |
-| AI (optional) | all-MiniLM-L6-v2 through Ollama or Hugging Face |
+| AI (optional) | Open models through Ollama or Hugging Face |
+| Resume files | unpdf, mammoth, pdfkit, docx |
 | Tests | Vitest, Playwright |
 
 ## Run it locally
@@ -58,11 +66,13 @@ npm run worker
 LinkedIn and Indeed aren't synced: they have no open job search API and don't allow scraping. Add
 those jobs by hand.
 
-### Optional: compare wording with AI
+### Optional: turn on AI
 
-This helps match jobs that describe the same work in different words.
+This helps match jobs that describe the same work in different words, and rewords resume lines when
+you tailor.
 
-- **Ollama:** run `ollama pull all-minilm` (46 MB) and set `AI_PROVIDER=ollama` in `.env.local`.
+- **Ollama:** run `ollama pull all-minilm` and `ollama pull qwen2.5:7b`. In `.env.local`, set
+  `AI_PROVIDER=ollama` and `OLLAMA_MODEL=qwen2.5:7b`.
 - **Hugging Face:** set `AI_PROVIDER=huggingface` and `HF_TOKEN`. This option hasn't been tested with a
   real token yet.
 
@@ -124,7 +134,9 @@ The button appears once Google is enabled in Supabase.
 
 ## Privacy and security
 
-- Row Level Security limits each account to its own profile, matches and saved jobs.
+- Row Level Security limits each account to its own profile, resume, matches and saved jobs.
+- With `AI_PROVIDER=huggingface`, resume text is sent to Hugging Face and the provider it picks when you
+  tailor. With Ollama it stays on your computer.
 - Secret keys are only used on the server.
 - The app never applies for you. You submit every application on the company's own site.
 
@@ -135,8 +147,8 @@ The button appears once Google is enabled in Supabase.
 | 1 | Accounts, onboarding, settings | Done |
 | 2 | Job collection and search | Done |
 | 3 | Match scores and recommendations | Done |
-| 4 | Resume upload, editing, tailoring, ATS analysis and export | Next |
-| 5 | Application board, cover letters, reminders | Planned |
+| 4 | Resume upload, editing, tailoring, ATS analysis and export | Done |
+| 5 | Application board, cover letters, reminders | Next |
 | 6 | Interview practice, skill gaps, company watchlist, notifications | Planned |
 | 7 | Analytics, security and performance review, deployment | Planned |
 

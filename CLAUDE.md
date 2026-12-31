@@ -1,7 +1,7 @@
 # JobPilot AI
 
 Personal AI job search app. Next.js 16 (App Router), Supabase, Inngest, Tailwind 4, shadcn/ui (Radix).
-Phases 1 to 3 of 7 are done. **Next: phase 4, resume intelligence.**
+Phases 1 to 4 of 7 are done. **Next: phase 5, application management.**
 
 Read before starting a phase:
 - `docs/HANDOFF.md`: current state, what is prepared for each phase, known traps
@@ -17,6 +17,7 @@ Read before starting a phase:
 - Never call the Anthropic or OpenAI APIs from the app. AI means Ollama or Hugging Face, and every
   feature needs a path that works without AI.
 - Never invent resume content: no skills, employers, metrics or achievements the user didn't supply.
+- Never let AI text reach a resume without `findUnsupported` in `src/services/resume/verify.ts`.
 - Never ship a button, page or integration that doesn't work, and never claim one works untested.
 
 ## Conventions
