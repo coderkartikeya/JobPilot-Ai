@@ -18,9 +18,10 @@ export const JOB_COLUMNS =
 type MatchRow = Database["public"]["Tables"]["job_matches"]["Insert"];
 export const vectorKey = (service: EmbeddingService) => `${service.modelKey}@${TEXT_VERSION}`;
 
-export function toRow(userId: string, jobId: string, { report, recommended }: ScoredJob, hash: string): MatchRow {
+export function toRow(userId: string, profile: MatchProfile, jobId: string, { report, recommended }: ScoredJob, hash: string): MatchRow {
   return {
     user_id: userId, job_id: jobId, match_score: report.score, recommended, input_hash: hash, result: report,
+    resume_version_id: profile.resume?.versionId ?? null,
     score_breakdown: Object.fromEntries(report.parts.map((part) => [part.key, part.score])),
     matched_skills: report.matchedSkills, missing_skills: report.missingSkills,
     method: report.semantic ? "semantic" : "deterministic",
@@ -109,7 +110,7 @@ async function scoreAll(db: Db, userId: string, profile: MatchProfile, profileHa
       // Same inputs. A score that used similarity isn't replaced just because the model is offline.
       const keep = stored && (stored.input_hash === hash || (similarity === null && isCurrent(stored.input_hash, profileHash, job.content_hash)));
       const scored = keep ? null : scoreJob(profile, job, similarity);
-      if (scored) rows.push(toRow(userId, job.id, scored, hash));
+      if (scored) rows.push(toRow(userId, profile, job.id, scored, hash));
       counts[(scored ? scored.report.score : stored!.match_score) === null ? "unscored" : "scored"]++;
     }
     for (let i = 0; i < rows.length; i += WRITE_BATCH) {

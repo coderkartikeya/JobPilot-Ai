@@ -15,4 +15,4 @@ export function jobText(title: string, description: string): string {
 }
 
 export const profileText = (profile: MatchProfile) =>
-  [profile.targetTitles.join(", "), profile.jobTitle, `Skills: ${profile.skills.join(", ")}`].filter(Boolean).join(". ").slice(0, MAX_LENGTH);
+  [profile.targetTitles.join(", "), profile.jobTitle, profile.resume?.experience.slice(0, 400), `Skills: ${profile.skills.join(", ")}`].filter(Boolean).join(". ").slice(0, MAX_LENGTH);

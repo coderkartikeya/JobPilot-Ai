@@ -12,7 +12,7 @@ const ENOUGH_SKILLS = 3;
 const PREFERRED_WORTH = 0.25;
 
 export function scoreSkills(profile: MatchProfile, job: MatchJob) {
-  const owned = new Set(profile.skills.map((skill) => skill.toLowerCase()));
+  const owned = new Set([...profile.skills, ...(profile.resume?.skills ?? [])].map((skill) => skill.toLowerCase()));
   const has = (skill: string) => owned.has(skill.toLowerCase());
   const lists = {
     matchedSkills: job.required_skills.filter(has),
@@ -45,6 +45,24 @@ export function scoreSkills(profile: MatchProfile, job: MatchJob) {
     ],
   };
   return { ...lists, part };
+}
+
+/** Projects rarely cover a whole posting, so showing this many of its skills is full marks. */
+const ENOUGH_PROJECT_SKILLS = 4;
+
+export function scoreProjects(profile: MatchProfile, job: MatchJob): Part {
+  if (!profile.resume) return { value: null, detail: "Add your resume to compare your projects." };
+  if (profile.resume.projects === 0) return { value: null, detail: "Your resume has no projects." };
+  const wanted = job.required_skills.length ? job.required_skills : job.preferred_skills;
+  if (wanted.length === 0) return { value: null, detail: "No skills we recognise were found in this posting." };
+  const shown = new Set(profile.resume.projectSkills.map((skill) => skill.toLowerCase()));
+  const matched = wanted.filter((skill) => shown.has(skill.toLowerCase()));
+  return {
+    value: Math.min(1, matched.length / Math.min(wanted.length, ENOUGH_PROJECT_SKILLS)),
+    detail: matched.length ? `Your projects use ${listOf(matched)}.` : "None of your projects show the skills this posting asks for.",
+    confidence: Math.min(1, wanted.length / ENOUGH_SKILLS),
+    strengths: matched.length >= 2 ? [`Your projects show ${listOf(matched)}.`] : [],
+  };
 }
 
 /** Used only when the posting gives no number. The explanation says it is an assumption. */

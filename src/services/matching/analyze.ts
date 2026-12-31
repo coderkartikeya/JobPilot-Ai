@@ -27,7 +27,7 @@ export async function analyzeJob(db: Db, userId: string, jobId: string): Promise
   }
   const scored = scoreJob(profile, job.data, similarity);
   const key = inputHash(hash, job.data.content_hash, service && similarity !== null ? vectorKey(service) : null);
-  const { error } = await db.from("job_matches").upsert(toRow(userId, jobId, scored, key), { onConflict: "user_id,job_id" });
+  const { error } = await db.from("job_matches").upsert(toRow(userId, profile, jobId, scored, key), { onConflict: "user_id,job_id" });
   if (error) throw new Error("Could not save the analysis", { cause: error });
   return scored.report;
 }

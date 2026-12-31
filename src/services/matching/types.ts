@@ -25,6 +25,8 @@ export type MatchProfile = {
   salaryMin: number | null;
   salaryCurrency: string;
   weights: Weights;
+  /** From the latest master resume, if there is one. */
+  resume: { versionId: string; skills: string[]; projectSkills: string[]; projects: number; experience: string } | null;
 };
 
 /** Null means the posting didn't say. */

@@ -13,7 +13,7 @@ const HINTS: Record<PartKey, string> = {
   skills: "Required skills count four times as much as nice-to-have ones.",
   experience: "Your years against what the posting asks for.",
   responsibilities: "How close the job is to the titles you want.",
-  projects: "Not used yet: your profile has no project details.",
+  projects: "How many of the job's skills your resume's projects show.",
   location: "Place, work mode, job type and pay.",
 };
 const toStrings = (weights: Weights) => Object.fromEntries(PART_KEYS.map((key) => [key, String(weights[key])])) as WeightValues;

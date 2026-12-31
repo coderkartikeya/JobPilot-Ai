@@ -1,9 +1,9 @@
-import { scoreExperience, scorePreferences, scoreSkills } from "./parts";
+import { scoreExperience, scorePreferences, scoreProjects, scoreSkills } from "./parts";
 import { DIFFERENT_ROLE, scoreRole } from "./role";
 import { PART_KEYS, type MatchJob, type MatchProfile, type Part, type PartKey, type ScoredJob } from "./types";
 
 /** Raise this when the rules change: every score is then recalculated. */
-export const SCORER_VERSION = 2;
+export const SCORER_VERSION = 3;
 
 /** Shared skills don't make a sales job a match for a developer. */
 export const DIFFERENT_ROLE_LIMIT = 40;
@@ -44,7 +44,7 @@ export function scoreJob(profile: MatchProfile, job: MatchJob, similarity: numbe
     skills,
     experience: scoreExperience(profile, job),
     responsibilities: scoreRole(job.title, profile.targetTitles, similarity),
-    projects: { value: null, detail: "Not used yet: your profile has no project details." },
+    projects: scoreProjects(profile, job),
     location,
   };
 
@@ -54,8 +54,8 @@ export function scoreJob(profile: MatchProfile, job: MatchJob, similarity: numbe
   const scorable = skills.value !== null && role !== null && total > 0;
   const raw = scorable ? (PART_KEYS.reduce((sum, key) => sum + effective(key) * (parts[key].value ?? 0), 0) / total) * 100 : null;
 
-  // Projects can't be known yet, so they don't count as missing evidence.
-  const thin = total < THIN_EVIDENCE * (100 - profile.weights.projects);
+  // Without projects to compare, that part says nothing about how much the posting states.
+  const thin = total - effective("projects") < THIN_EVIDENCE * (100 - profile.weights.projects);
   let score = raw === null ? null : Math.round(raw);
   let limit: string | null = null;
   if (score !== null && role! < DIFFERENT_ROLE && score > DIFFERENT_ROLE_LIMIT) {
