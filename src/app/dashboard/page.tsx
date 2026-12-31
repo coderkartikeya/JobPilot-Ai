@@ -7,12 +7,13 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { countActiveJobs } from "@/services/jobs/discovery/job-queries";
+import { isAdmin } from "@/services/jobs/source-queries";
 import { getProfile } from "@/services/profile/profile-service";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
-  const [{ values, recognizedSkills }, jobCount] = await Promise.all([getProfile(), countActiveJobs()]);
+  const [{ values, recognizedSkills }, jobCount, canManage] = await Promise.all([getProfile(), countActiveJobs(), isAdmin()]);
   return (
     <>
       <PageHeader
@@ -25,12 +26,12 @@ export default async function OverviewPage() {
           <CardHeader>
             <CardTitle>{jobCount.toLocaleString("en-US")} open jobs</CardTitle>
             <CardDescription>
-              {jobCount > 0 ? "Collected from the company job boards you follow." : "Add companies to start collecting openings."}
+              {jobCount > 0 ? "Collected from company job boards." : canManage ? "Add companies to start collecting openings." : "Openings will appear here once the owner of this site adds companies."}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild>
-              {jobCount > 0 ? <Link href="/dashboard/jobs">Discover jobs</Link> : <Link href="/dashboard/settings/sources">Add job sources</Link>}
+              {jobCount > 0 ? <Link href="/dashboard/jobs">Discover jobs</Link> : canManage ? <Link href="/dashboard/settings/sources">Add job sources</Link> : <Link href="/dashboard/jobs/new">Add a job yourself</Link>}
             </Button>
           </CardContent>
         </Card>

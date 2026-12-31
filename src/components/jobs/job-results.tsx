@@ -15,7 +15,7 @@ export async function JobResults({ filters }: { filters: JobFilters }) {
       <EmptyState title="Nothing closing in the next two weeks">Most companies don&apos;t publish a closing date, so this list is often short.</EmptyState>
     ) : (
       <EmptyState title="No jobs match" action={<Button asChild variant="outline"><Link href="/dashboard/jobs">Clear everything</Link></Button>}>
-        Try fewer filters, or add more companies under job sources.
+        Try fewer filters or other words.
       </EmptyState>
     );
   }
