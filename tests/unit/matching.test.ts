@@ -10,7 +10,7 @@ import { matchReportSchema, type MatchJob, type MatchProfile } from "@/services/
 const profile = (overrides: Partial<MatchProfile> = {}): MatchProfile => ({
   skills: ["React", "TypeScript", "Node.js", "SQL"], years: 3, jobTitle: "", targetTitles: ["FullStack Developer"], locations: [],
   workModes: ["remote", "hybrid", "onsite"], employmentTypes: ["full_time"], salaryMin: null, salaryCurrency: "INR",
-  weights: { skills: 35, experience: 20, responsibilities: 20, projects: 15, location: 10 }, ...overrides,
+  weights: { skills: 35, experience: 20, responsibilities: 20, projects: 15, location: 10 }, resume: null, ...overrides,
 });
 const job = (overrides: Partial<MatchJob> = {}): MatchJob => ({
   title: "Full Stack Engineer", location: null, country: null, work_mode: null, employment_type: null, experience_min_years: null,
@@ -149,5 +149,19 @@ describe("inputs", () => {
     expect(weightsSchema.parse(weights).skills).toBe(35);
     for (const change of [{ skills: "36" }, { skills: "-5" }, { skills: "" }, { skills: "35.5" }]) expect(weightsSchema.safeParse({ ...weights, ...change }).success).toBe(false);
     expect(weightsSchema.safeParse({ skills: "0", experience: "0", responsibilities: "0", projects: "100", location: "0" }).success).toBe(false);
+  });
+});
+
+describe("resume in matching", () => {
+  const resume = { versionId: "v", skills: ["Docker"], projectSkills: ["React", "TypeScript"], projects: 2, experience: "" };
+  it("scores projects by the job's skills they show", () => {
+    const { report } = scoreJob(profile({ resume }), job());
+    expect(part(report, "projects")).toMatchObject({ score: 50, detail: "Your projects use React, TypeScript." });
+    // Docker is on the resume but not in the profile.
+    expect(report.missingSkills).toEqual([]);
+  });
+  it("leaves projects out when there are none", () => {
+    expect(part(scoreJob(profile({ resume: { ...resume, projects: 0 } }), job()).report, "projects")).toMatchObject({ score: null, share: 0 });
+    expect(part(scoreJob(profile({ resume }), job({ required_skills: [], preferred_skills: [] })).report, "projects").score).toBeNull();
   });
 });

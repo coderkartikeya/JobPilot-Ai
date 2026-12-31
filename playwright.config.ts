@@ -11,5 +11,9 @@ export default defineConfig({
   workers: 4,
   timeout: 45_000,
   use: { baseURL: BASE_URL, channel: "chrome", trace: "retain-on-failure" },
-  webServer: { command: `npm run start -- -p ${PORT}`, url: BASE_URL, reuseExistingServer: true },
+  webServer: {
+    // A model that isn't there: tailoring must work without AI, and tests stay quick and repeatable.
+    env: { OLLAMA_MODEL: "missing-in-tests" },
+    command: `npm run start -- -p ${PORT}`, url: BASE_URL, reuseExistingServer: true,
+  },
 });

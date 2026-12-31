@@ -50,7 +50,7 @@ test("score jobs, see why, sort by match and change the weights", async ({ page 
   await best.getByRole("button", { name: /^Analyze/ }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("list", { name: "Required, and in your profile" })).toContainText("Kubernetes");
-  await expect(sheet.getByText("Not used yet: your profile has no project details.")).toBeVisible();
+  await expect(sheet.getByText("Add your resume to compare your projects.")).toBeVisible();
   await expect(sheet.getByText("You have 4 of 4 required skills.")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
