@@ -469,14 +469,14 @@ isOneToOne: false
                   ]
                 },"resume_versions": {
                   Row: {
-                    "content": NonNullable<Json>,"content_hash": string,"created_at": string,"id": string,"job_id": string | null,"label": string | null,"resume_id": string,"source": string,"template": string,"updated_at": string,"user_id": string,"version": number
+                    "content": NonNullable<Json>,"content_hash": string,"created_at": string,"details": NonNullable<Json>,"id": string,"job_id": string | null,"label": string | null,"project_skills": (string)[],"resume_id": string,"skills": (string)[],"source": string,"source_key": string | null,"tailored": boolean,"template": string,"updated_at": string,"user_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "content": NonNullable<Json>,"content_hash": string,"created_at"?: string,"id"?: string,"job_id"?: string | null,"label"?: string | null,"resume_id": string,"source"?: string,"template"?: string,"updated_at"?: string,"user_id": string,"version": number
+                    "content": NonNullable<Json>,"content_hash": string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"job_id"?: string | null,"label"?: string | null,"project_skills"?: (string)[],"resume_id": string,"skills"?: (string)[],"source"?: string,"source_key"?: string | null,"tailored"?: boolean,"template"?: string,"updated_at"?: string,"user_id": string,"version": number
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"content_hash"?: string,"created_at"?: string,"id"?: string,"job_id"?: string | null,"label"?: string | null,"resume_id"?: string,"source"?: string,"template"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
+                    "content"?: NonNullable<Json>,"content_hash"?: string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"job_id"?: string | null,"label"?: string | null,"project_skills"?: (string)[],"resume_id"?: string,"skills"?: (string)[],"source"?: string,"source_key"?: string | null,"tailored"?: boolean,"template"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -501,14 +501,14 @@ isOneToOne: false
                   ]
                 },"resumes": {
                   Row: {
-                    "created_at": string,"id": string,"is_master": boolean,"mime_type": string | null,"original_filename": string | null,"raw_text": string | null,"storage_path": string | null,"title": string,"updated_at": string,"user_id": string
+                    "created_at": string,"file_issues": (string)[],"id": string,"is_master": boolean,"mime_type": string | null,"original_filename": string | null,"raw_text": string | null,"storage_path": string | null,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_master"?: boolean,"mime_type"?: string | null,"original_filename"?: string | null,"raw_text"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"file_issues"?: (string)[],"id"?: string,"is_master"?: boolean,"mime_type"?: string | null,"original_filename"?: string | null,"raw_text"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_master"?: boolean,"mime_type"?: string | null,"original_filename"?: string | null,"raw_text"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"file_issues"?: (string)[],"id"?: string,"is_master"?: boolean,"mime_type"?: string | null,"original_filename"?: string | null,"raw_text"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -675,6 +675,9 @@ isOneToOne: false
               "content_hash": string,"description": string,"id": string,"title": string
             }[]
                            },
+"log_ai_usage":
+{ Args: { "p_completion_tokens": number,"p_error": string,"p_feature": string,"p_latency_ms": number,"p_model": string,"p_prompt_tokens": number,"p_provider": string,"p_status": string }; Returns: undefined
+                           },
 "match_score":
 { Args: { "job": Omit<Database["public"]['Tables']["jobs"]['Row'], Database["public"]['Tables']["jobs"]['ComputedFields']> }; Returns: number
                            },
@@ -683,6 +686,9 @@ isOneToOne: false
                            },
 "save_profile":
 { Args: { "payload": Json }; Returns: undefined
+                           },
+"save_resume_version":
+{ Args: { "payload": Json }; Returns: string
                            }
           }
           Enums: {
