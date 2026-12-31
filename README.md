@@ -92,7 +92,7 @@ these steps as untested.
    ```bash
    npx supabase login
    npx supabase link --project-ref <ref>
-   npx supabase db push
+   npx supabase db push --remote
    ```
 2. **Import the repository in Vercel** and set these variables:
 
