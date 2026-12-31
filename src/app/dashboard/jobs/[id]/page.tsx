@@ -8,10 +8,15 @@ import { JobDescription } from "@/components/jobs/job-description";
 import { FreshnessBadge, jobFacts } from "@/components/jobs/job-facts";
 import { SaveButton } from "@/components/jobs/save-button";
 import { MatchSection } from "@/components/matching/match-section";
+import { TailorButton } from "@/components/resume/tailor-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SOURCE_LABELS, timeAgo } from "@/lib/format";
 import { getJob } from "@/services/jobs/discovery/job-queries";
 import { getMatchReport } from "@/services/matching/queries";
+
+/** Tailoring waits for a language model. */
+export const maxDuration = 120;
 
 export const metadata: Metadata = { title: "Job details" };
 
@@ -43,6 +48,8 @@ export default async function JobPage({ params }: PageProps<"/dashboard/jobs/[id
         <div className="flex flex-wrap gap-2">
           <ApplyLink url={job.application_url} title={job.title} />
           <SaveButton jobId={job.id} saved={job.saved_jobs.length > 0} title={job.title} />
+          <TailorButton jobId={job.id} />
+          <Button asChild size="sm" variant="outline"><Link href={`/dashboard/ats?job=${job.id}`}>Check ATS fit</Link></Button>
           {isMine && <DeleteJobButton jobId={job.id} />}
         </div>
       </header>

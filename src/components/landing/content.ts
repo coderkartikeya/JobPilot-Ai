@@ -7,7 +7,7 @@ export const FEATURES: Feature[] = [
   { icon: UserRound, title: "One profile, reused everywhere", body: "Roles, locations, salary and skills in one place, editable at any time.", ready: true },
   { icon: Search, title: "Openings from company job boards", body: "Reads the public Greenhouse, Lever and Ashby boards of the companies you choose.", ready: true },
   { icon: Sparkles, title: "Match scores you can check", body: "See which skills matched, which are missing and how each part of the score was reached.", ready: true },
-  { icon: FileText, title: "Resumes tailored to the job", body: "Reworded from your own experience. Nothing is added that isn't in your master resume.", ready: false },
+  { icon: FileText, title: "Resumes tailored to the job", body: "Reworded from your own experience. Nothing is added that isn't in your master resume.", ready: true },
   { icon: ListChecks, title: "Every application on one board", body: "Status, notes, recruiter details, interviews and follow-up dates.", ready: false },
   { icon: MessagesSquare, title: "Interview practice", body: "Questions based on the job description and your background, with feedback on your answers.", ready: false },
 ];
